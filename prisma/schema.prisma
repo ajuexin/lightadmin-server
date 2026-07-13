@@ -1,0 +1,86 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model user {
+  id         Int      @id @default(autoincrement())
+  username   String   @unique @db.VarChar(255)
+  password   String   @db.VarChar(255)
+  avatar       String?   @db.VarChar(500)
+  roleCode    String    @default("user") @db.VarChar(50)
+  roleInfo      Role?     @relation(fields: [roleCode], references: [code])
+  files         File[]
+  created_at DateTime @default(now()) @map("created_at")
+  last_login_at DateTime? @map("last_login_at")
+  @@map("users")
+}
+
+model task {
+  id         Int      @id @default(autoincrement())
+  name       String   @db.VarChar(100)
+  cron       String   @db.VarChar(50)           // cron 表达式
+  command    String   @db.Text                  // 要执行的具体命令或脚本
+  enabled    Boolean  @default(true)
+  last_run_at DateTime? @map("last_run_at")
+  next_run_at DateTime? @map("next_run_at")
+  created_at DateTime @default(now()) @map("created_at")
+  updated_at DateTime @updatedAt @map("updated_at")
+  @@map("tasks")
+}
+
+model Role {
+  id          Int          @id @default(autoincrement())
+  name        String       @unique @db.VarChar(100)
+  code        String       @unique @db.VarChar(50)
+  description String?      @db.VarChar(255)
+  users       user[]
+  permissions Permission[] @relation("RolePermission")
+  created_at  DateTime     @default(now()) @map("created_at")
+  @@map("roles")
+}
+
+model Permission {
+  id          Int      @id @default(autoincrement())
+  name        String   @db.VarChar(100)
+  code        String   @unique @db.VarChar(100)
+  description String?  @db.VarChar(255)
+  parent_id   Int?
+  parent      Permission? @relation("PermissionTree", fields: [parent_id], references: [id])
+  children    Permission[] @relation("PermissionTree")
+  roles       Role[]      @relation("RolePermission")
+  created_at  DateTime    @default(now()) @map("created_at")
+  @@map("permissions")
+}
+
+model OperationLog {
+  id         Int      @id @default(autoincrement())
+  userId     Int?
+  username   String?
+  action     String
+  target     String?
+  detail     String?
+  ip         String?
+  userAgent  String?
+  created_at DateTime  @default(now()) @map("created_at")
+
+  @@map("operation_logs")
+}
+
+model File {
+  id            Int      @id @default(autoincrement())
+  filename      String   @db.VarChar(255)   // 存储后的文件名（UUID 或带时间戳）
+  originalname  String   @db.VarChar(255)   // 原始文件名
+  mimetype      String   @db.VarChar(100)
+  size          Int                         // 文件大小（字节）
+  path          String   @db.VarChar(500)   // 存储相对路径
+  userId        Int?
+  user          user?    @relation(fields: [userId], references: [id])
+  created_at    DateTime @default(now()) @map("created_at")
+
+  @@map("files")
+}

@@ -1,0 +1,25 @@
+const Router = require('koa-router')
+
+const router = new Router({ prefix: process.env.API_PREFIX })
+
+const userRoutes = require('./user/userRoutes')
+const authRoutes = require('./auth/authRoutes')
+const taskRoutes = require('./task/taskRoutes')
+const roleRoutes = require('./role/roleRoutes')
+const permissionRoutes  = require('./permission/permissionRoutes')
+const logRoutes  = require('./log/logRoutes')
+const fileRoutes  = require('./file/fileRoutes')
+const profileRoutes  = require('./profile/profileRoutes')
+const dashboardRoutes  = require('./dashboardRoutes')
+
+router.use(userRoutes)
+router.use(authRoutes)
+router.use(taskRoutes)
+router.use(roleRoutes)
+router.use(permissionRoutes)
+router.use(logRoutes)
+router.use(fileRoutes)
+router.use(profileRoutes)
+router.use(dashboardRoutes)
+
+module.exports = router.routes()
