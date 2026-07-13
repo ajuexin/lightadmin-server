@@ -36,3 +36,19 @@ git clone https://github.com/your-username/lightadmin-server.git
 cd lightadmin-server
 pnpm install
 ```
+
+### 2. 数据库初始化
+```bash
+# 请先创建数据库表并配置.env
+
+# 同步数据库表
+npx prisma db push
+
+# 填充初始数据（权限、角色、管理员账号）
+node prisma/seed.js
+```
+
+### 3. 启动
+```bash
+npm run dev
+```
